@@ -6,7 +6,7 @@ streamlit
 langchain
 langchain-openai
 langchain-community
-
+langchain-chroma
 chromadb
 
 pypdf
@@ -18,3 +18,7 @@ openai
 python-dotenv
 
 tiktoken
+
+sentence-transformers
+langchain-huggingface
+langchain-chroma
