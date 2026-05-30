@@ -7,7 +7,11 @@ from app.services.llm_service import get_llm
 from app.tools.calculator_tool import calculator_tool
 from app.tools.kb_stats_tool import kb_stats_tool
 from app.tools.document_tool import document_tool
+from app.tools.tool_selector import select_tool
 
+from app.tools.document_summary_tool import (
+    document_summary_tool
+)
 
 def router_node(
     state: WorkflowState
@@ -26,13 +30,22 @@ def router_node(
     memory_keywords = [
         "history",
         "conversation",
-        "summarize"
+        "chat history",
+        "our conversation",
+        "our chat"
     ]
 
     tool_keywords = [
         "calculate",
+        "compute",
         "chunks",
-        "documents"
+        "document",
+        "documents",
+        "loaded",
+        "stored",
+        "summarize",
+        "summary",
+        "handbook"
     ]
 
     if any(
@@ -127,34 +140,39 @@ def tool_node(
     state
 ):
 
-    question = (
-        state["question"]
-        .lower()
+    question = state["question"]
+
+    selection = select_tool(
+        question
     )
 
-    if "chunks" in question:
+    print("\nTOOL SELECTION:")
+    print(selection)
+
+    tool = selection.get(
+        "tool",
+        "unknown"
+    )
+
+    if tool == "kb_stats":
 
         return {
             "answer":
             kb_stats_tool()
         }
 
-    if "documents" in question:
+    if tool == "document_tool":
 
         return {
             "answer":
             document_tool()
         }
 
-    if "calculate" in question:
+    if tool == "calculator":
 
-        expression = (
-            question
-            .replace(
-                "calculate",
-                ""
-            )
-            .strip()
+        expression = selection.get(
+            "expression",
+            ""
         )
 
         return {
@@ -163,8 +181,15 @@ def tool_node(
                 expression
             )
         }
+    
+    if tool == "document_summary":
+
+        return {
+            "answer":
+            document_summary_tool()
+        }
 
     return {
         "answer":
-        "No matching tool found."
+        f"No tool selected: {tool}"
     }
