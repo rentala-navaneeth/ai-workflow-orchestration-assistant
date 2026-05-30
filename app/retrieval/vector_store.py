@@ -6,20 +6,28 @@ from langchain_chroma import Chroma
 
 VECTOR_DB_PATH = "data/vectorstore"
 
+EMBEDDINGS = HuggingFaceEmbeddings(
+    model_name="sentence-transformers/all-MiniLM-L6-v2"
+)
+
+VECTOR_STORE = None
+
 
 def get_vector_store():
 
-    Path(VECTOR_DB_PATH).mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    global VECTOR_STORE
 
-    embeddings = HuggingFaceEmbeddings(
-        model_name="sentence-transformers/all-MiniLM-L6-v2"
-    )
+    if VECTOR_STORE is None:
 
-    return Chroma(
-        collection_name="enterprise_knowledge_base",
-        persist_directory=VECTOR_DB_PATH,
-        embedding_function=embeddings
-    )
+        Path(VECTOR_DB_PATH).mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        VECTOR_STORE = Chroma(
+            collection_name="enterprise_knowledge_base",
+            persist_directory=VECTOR_DB_PATH,
+            embedding_function=EMBEDDINGS
+        )
+
+    return VECTOR_STORE

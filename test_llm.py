@@ -1,12 +1,11 @@
-from langchain_ollama import ChatOllama
+from app.services.llm_service import get_llm
 
-llm = ChatOllama(
-    model="qwen3:4b",
-    temperature=0
-)
+llm = get_llm()
 
 response = llm.invoke(
-    "What is an enterprise knowledge base?"
+    "What types of leave exist?"
 )
 
+print(type(response))
+print(response)
 print(response.content)
